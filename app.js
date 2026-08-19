@@ -92,6 +92,7 @@ function createSlidebar() {
         <a href="profile.html">Profile</a>
         <a href="help.html">Help</a>
         <a href="middleman.html">Middleman</a>
+        ${u && u.isAdmin ? '<a href="admin.html">Admin Dashboard</a>' : ''}
       </nav>
       <div class="footer-note">Tip: Sign in to claim your rewards and save progress.</div>`;
   }
@@ -174,7 +175,15 @@ function auth() {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const email = document.getElementById('email').value.trim();
-    const name = document.getElementById('name').value.trim() || email.split('@')[0];
+    const password = document.getElementById('password').value;
+    const nameField = document.getElementById('name');
+    const name = nameField ? nameField.value.trim() || email.split('@')[0] : email.split('@')[0];
+    if (mode === 'login' && email === 'admin@local' && password === 'admin') {
+      setUser({ name: 'Admin', email, coins: 0, rank: 'Admin', wins: 0, matches: 0, isAdmin: true });
+      toast('Admin logged in successfully');
+      setTimeout(() => location.href = 'admin.html', 500);
+      return;
+    }
     // if a user already exists in localStorage and matches this email, keep it (don't overwrite coins)
     const existing = getUser();
     if (existing && existing.email === email) {
@@ -362,54 +371,6 @@ function joinTournament(id, fee) {
   u.coins = (u.coins || 0) - fee; setUser(u); updateCoins(); toast('Joined tournament successfully');
 }
 
-// Simple chat sidebar (local-only). Visible only when logged in.
-function initChat() {
-  if (document.querySelector('.chat-wrap')) return;
-  const wrap = document.createElement('div'); wrap.className = 'chat-wrap';
-  wrap.innerHTML = `
-    <button class="chat-toggle">💬</button>
-    <aside class="chat-panel">
-      <div class="chat-header">Global Chat <button class="chat-close">✕</button></div>
-      <div class="chat-messages"></div>
-      <div class="chat-input"><input placeholder="Message" /><button class="btn btn-primary">Send</button></div>
-    </aside>
-  `;
-  document.body.appendChild(wrap);
-
-  const panel = wrap.querySelector('.chat-panel');
-  const toggle = wrap.querySelector('.chat-toggle');
-  const close = wrap.querySelector('.chat-close');
-  const input = wrap.querySelector('.chat-input input');
-  const send = wrap.querySelector('.chat-input button');
-  const msgs = wrap.querySelector('.chat-messages');
-
-  function renderMessages() {
-    const list = JSON.parse(sessionStorage.getItem('vanside-chat') || '[]');
-    msgs.innerHTML = list.map(m => `<div class="chat-msg"><strong>${m.user}</strong>: ${m.text}</div>`).join('');
-    msgs.scrollTop = msgs.scrollHeight;
-  }
-
-  toggle.addEventListener('click', () => {
-    if (!getUser()) { location.href = 'login.html'; return; }
-    wrap.classList.toggle('open');
-  });
-  close.addEventListener('click', () => wrap.classList.remove('open'));
-  send.addEventListener('click', () => {
-    const u = getUser(); if (!u) return location.href = 'login.html';
-    const text = input.value.trim(); if (!text) return;
-    const list = JSON.parse(sessionStorage.getItem('vanside-chat') || '[]');
-    list.push({ user: u.name || 'You', text });
-    sessionStorage.setItem('vanside-chat', JSON.stringify(list)); input.value = ''; renderMessages();
-  });
-
-  // show/hide based on login
-  function updateVisibility() {
-    if (!getUser()) wrap.style.display = 'none'; else wrap.style.display = 'block';
-  }
-  updateVisibility();
-  document.addEventListener('vanside:userchange', updateVisibility);
-  renderMessages();
-}
 function updateAuthBoxVisibility() {
   const u = getUser();
   document.querySelectorAll('.auth-box').forEach(el => {
@@ -432,7 +393,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   injectNavbar(); initNav(); createSlidebar(); renderGames(); auth(); initCoinButtons(); profile();
-  initChat();
   updateAuthBoxVisibility();
   document.addEventListener('vanside:userchange', updateAuthBoxVisibility);
   const g = document.body.dataset.game;

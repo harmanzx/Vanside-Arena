@@ -1100,7 +1100,7 @@ h3 {
   }
 
 
-  /* Tournaments and chat styles */
+  /* Tournaments styles */
   .list-row {
     align-items: center
   }
@@ -1123,89 +1123,6 @@ h3 {
     max-width: 420px;
     width: 90%;
     color: var(--white)
-  }
-
-  .chat-wrap {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 900;
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: flex-end;
-    gap: 8px;
-    pointer-events: auto;
-  }
-
-  .chat-wrap .chat-toggle {
-    background: #183a57;
-    color: var(--white);
-    border-radius: 10px;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    border: 0;
-    font-size: 18px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  }
-
-  .chat-wrap .chat-panel {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    right: 0;
-    width: 320px;
-    max-height: 70vh;
-    display: flex;
-    flex-direction: column;
-    background: linear-gradient(180deg, #07111f, #071e2b);
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
-    border: 1px solid rgba(79, 163, 209, .06);
-  }
-
-  .chat-header {
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--gold-light);
-    font-weight: 700
-  }
-
-  .chat-messages {
-    padding: 12px;
-    overflow: auto;
-    flex: 1;
-    font-size: 0.95rem
-  }
-
-  .chat-input {
-    display: flex;
-    gap: 8px;
-    padding: 10px;
-    border-top: 1px solid rgba(255, 255, 255, .03);
-    align-items: center;
-  }
-
-  .chat-input input {
-    flex: 1;
-    padding: 9px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, .04);
-    background: #071522;
-    color: var(--white)
-  }
-
-  .chat-input button {
-    padding: 8px 12px;
-    border-radius: 8px;
-    min-width: 56px;
-  }
-
-  .chat-wrap:not(.open) .chat-panel {
-    display: none
   }
 
   .cards,
