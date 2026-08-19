@@ -4,9 +4,7 @@ const games = [
   { name: 'Free Fire', cls: 'ff', type: 'BATTLE ROYALE', desc: 'Fast matches, squads and ranked play.' },
   { name: 'CS2', cls: 'cs', type: 'FPS', desc: 'Classic tactical competitive action.' },
   { name: 'BGMI', cls: 'bg', type: 'BATTLE ROYALE', desc: 'Squads, custom rooms and tournaments.' },
-  { name: 'Apex', cls: 'val', type: 'BATTLE ROYALE', desc: 'Legends, squads and high-speed combat.' },
-  { name: 'add game', cls: 'add filter', type: 'add game type', desc: 'add game desc.' },
-  { name: 'add game', cls: 'add filter', type: 'add game type', desc: 'add game desc.' },
+  { name: 'Apex', cls: 'apex', type: 'BATTLE ROYALE', desc: 'Legends, squads and high-speed combat.' },
 ];
 
 function getUser() {
@@ -26,7 +24,7 @@ function injectNavbar() {
         <a class="nav-link" data-page="games" href="games.html">Games</a>
         <a class="nav-link" data-page="leaderboard" href="leaderboard.html">Leaderboard</a>
         <a class="nav-link" data-page="matchmaking" href="matchmaking.html">Play</a>
-        <a class="nav-link" data-page="more" href="more.html">More</a>
+        <a class="nav-link" data-page="more" href="help.html">More</a>
         ${adminLink}
       </nav>
       <div class="nav-actions">
@@ -92,9 +90,8 @@ function createSlidebar() {
         <a href="host_matches.html">Host Matches</a>
         <a href="coins.html">Coins</a>
         <a href="profile.html">Profile</a>
-        <a href="dashboard.html">Dashboard</a>
         <a href="help.html">Help</a>
-        <a href="about.html">About</a>
+        <a href="middleman.html">Middleman</a>
       </nav>
       <div class="footer-note">Tip: Sign in to claim your rewards and save progress.</div>`;
   }
@@ -117,8 +114,8 @@ function createSlidebar() {
     bind();
   });
 
-  // intercept More nav links (by data-page or href fallback)
-  document.querySelectorAll('.nav-link[data-page="more"], a[href$="more.html"]').forEach(a => {
+  // Intercept More nav links and open the slidebar.
+  document.querySelectorAll('.nav-link[data-page="more"]').forEach(a => {
     a.addEventListener('click', e => { e.preventDefault(); wrap.classList.add('open') });
   });
 }
@@ -147,12 +144,11 @@ function renderGames(targetId = 'gameGrid', filter = '') {
   });
 
   el.innerHTML = items.map(g => {
-    const href = pageMap[g.name] || `game.html?game=${encodeURIComponent(g.name)}`;
-    const img = `https://via.placeholder.com/420x680?text=${encodeURIComponent(g.name)}`;
+    const href = pageMap[g.name];
     return `
     <article class="portrait-card">
       <a class="portrait-link" href="${href}">
-        <div class="portrait-art" style="background-image: linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.28)), url('${img}')"></div>
+        <div class="portrait-art ${g.cls}" aria-label="${g.name} game art"></div>
         <div class="portrait-body">
           <div class="eyebrow">${g.type}</div>
           <div class="game-name">${g.name}</div>
@@ -358,8 +354,7 @@ function joinTournament(id, fee) {
   const u = getUser();
   if (!u) { location.href = 'login.html'; return; }
   if ((u.coins || 0) < fee) { toast('Insufficient coins to join'); return; }
-  u.coins = (u.coins || 0) - fee; setUser(u); updateCoins(); toast('Joined tournament — redirecting...');
-  setTimeout(() => location.href = `tournament.html?id=${encodeURIComponent(id)}`, 600);
+  u.coins = (u.coins || 0) - fee; setUser(u); updateCoins(); toast('Joined tournament successfully');
 }
 
 // Simple chat sidebar (local-only). Visible only when logged in.
@@ -456,7 +451,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const href = a.getAttribute('href') || '';
     const text = (a.textContent || '').trim().toLowerCase();
     if (a.dataset && a.dataset.page === 'more') { e.preventDefault(); openSlidebar(); }
-    else if (href.includes('more.html')) { e.preventDefault(); openSlidebar(); }
     else if (text === 'more') { e.preventDefault(); openSlidebar(); }
     else if (href.includes('login.html')) { e.preventDefault(); /* ensure navigation works even if another handler interferes */ location.href = href; }
   });
@@ -481,7 +475,7 @@ function initBanner() {
     const slide = document.createElement('article'); slide.className = 'carousel-slide';
     const art = document.createElement('div'); art.className = 'slide-art';
     // use a subtle gradient + text overlay as a sample image
-    art.style.backgroundImage = `linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.22)), url('https://via.placeholder.com/800x400?text=${encodeURIComponent(g.name)}')`;
+    art.classList.add(g.cls);
     const body = document.createElement('div'); body.className = 'slide-body';
     body.innerHTML = `<div class="eyebrow">${g.type}</div><h3>${g.name}</h3><p class="muted">${g.desc}</p><div class="slide-cta"><a class="btn btn-primary" href="${pageMap[g.name] || '#'}">Open</a></div>`;
     slide.appendChild(art); slide.appendChild(body);

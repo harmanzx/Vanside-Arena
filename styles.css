@@ -418,6 +418,38 @@ h3 {
   position: relative;
 }
 
+.portrait-art,
+.slide-art {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.portrait-art.val,
+.slide-art.val {
+  background: linear-gradient(135deg, #8e2338, #241629 58%, #10151f);
+}
+
+.portrait-art.ff,
+.slide-art.ff {
+  background: linear-gradient(135deg, #d47b22, #4a251d 58%, #10151f);
+}
+
+.portrait-art.cs,
+.slide-art.cs {
+  background: linear-gradient(135deg, #536474, #1d2936 58%, #10151f);
+}
+
+.portrait-art.bg,
+.slide-art.bg {
+  background: linear-gradient(135deg, #277c79, #173b45 58%, #10151f);
+}
+
+.portrait-art.apex,
+.slide-art.apex {
+  background: linear-gradient(135deg, #c04d32, #4b2830 58%, #10151f);
+}
+
 .portrait-body {
   padding: 8px 10px 12px;
   display: flex;
