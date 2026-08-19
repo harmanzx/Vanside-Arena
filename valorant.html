@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valorant | Vanside Arena</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body data-page="games" data-game="valorant">
+    <div id="site-navbar"></div>
+
+    <main>
+        <section class="page">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <div class="eyebrow">VALORANT</div>
+                        <h1>Valorant — Competitive</h1>
+                        <p class="muted">Clans, leagues, leaderboards and tournaments for Valorant.</p>
+                    </div>
+                </div>
+
+                <div class="two-col mt">
+                    <div>
+                        <h3>Tournaments</h3>
+                        <div class="card mt">
+                            <div id="tournamentList" class="list"></div>
+                        </div>
+
+                        <h3 class="mt">Leagues</h3>
+                        <div class="list mt" id="leagues"></div>
+
+                        <h3 class="mt">Clans</h3>
+                        <div style="display:flex;gap:8px;margin-bottom:8px">
+                            <button class="btn btn-outline small create-clan">Create Clan</button>
+                            <button class="btn btn-primary small join-clan">Join Clan</button>
+                        </div>
+                        <div class="list mt" id="clans">
+                            <!-- sample clan items rendered by JS -->
+                        </div>
+
+                        <h3 class="mt">Leaderboard</h3>
+                        <div class="card mt" id="leaderboard">
+                            <!-- leaderboard entries -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <div id="tournamentDetail" class="card mt" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div><strong>VANSIDE ARENA</strong>
+                <div class="small">Your competitive gaming ecosystem.</div>
+            </div>
+            <div class="small">© 2026 Vanside Arena · Built for players.</div>
+        </div>
+    </footer>
+
+    <div id="confirmModal" class="modal" style="display:none;"></div>
+    <div class="toast"></div>
+    <script src="app.js"></script>
+    <script>document.addEventListener('DOMContentLoaded', () => initGamePage('valorant'))</script>
+</body>
+
+</html>
