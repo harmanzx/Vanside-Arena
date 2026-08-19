@@ -188,7 +188,12 @@ function auth() {
   });
 }
 function buyCoins(amount, price) {
-  const u = getUser() || { name: 'Player', email: '', coins: 0, rank: 'Silver II', wins: 12, matches: 38 };
+  const u = getUser();
+  if (!u) {
+    toast('Please sign in to buy coins');
+    setTimeout(() => { location.href = 'login.html'; }, 400);
+    return;
+  }
   u.coins = (u.coins || 0) + amount; setUser(u); updateCoins(); toast(`${amount} coins added for ₹${price} (demo)`);
 }
 function initCoinButtons() {
