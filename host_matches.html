@@ -18,13 +18,53 @@
                     <div>
                         <div class="eyebrow">HOST MATCHES</div>
                         <h1>Host a Match</h1>
-                        
+
                         <p>Create and manage hosted matches for your community.</p>
                     </div>
                 </div>
-                <div class="card mt">
-                    <h3>Create a new match</h3>
-                    <p class="muted">Host matches with rules, entry fee and prize distribution tools.</p>
+                <div class="two-col mt">
+                    <form class="card" id="hostMatchForm">
+                        <div class="eyebrow">PUBLISH MATCH</div>
+                        <h3>Create a new match</h3>
+                        <div class="form-group"><label>Match title</label><input class="input" name="title" required
+                                placeholder="Friday night scrim"></div>
+                        <div class="form-group"><label>Game</label><select class="select" name="game">
+                                <option>Valorant</option>
+                                <option>BGMI</option>
+                                <option>Free Fire</option>
+                                <option>CS2</option>
+                                <option>Apex</option>
+                            </select></div>
+                        <div class="form-group"><label>Mode</label><input class="input" name="mode" required
+                                placeholder="5v5 custom"></div>
+                        <div class="form-group"><label>Server / room code</label><input class="input" name="roomCode"
+                                required placeholder="Create this in your game client"></div>
+                        <div class="form-group"><label>Room password</label><input class="input" name="roomPassword"
+                                placeholder="Optional"></div>
+                        <div class="form-group"><label>Player slots</label><input class="input" type="number"
+                                name="slots" min="2" max="100" value="10" required></div>
+                        <button class="btn btn-primary" type="submit">Publish match</button>
+                    </form>
+                    <div>
+                        <div class="card">
+                            <div class="eyebrow">OPEN MATCHES</div>
+                            <h3>Join a hosted match</h3>
+                            <div id="hostedMatches" class="list mt">
+                                <p class="muted">No matches hosted yet.</p>
+                            </div>
+                        </div>
+                        <form class="card mt" id="resultForm">
+                            <div class="eyebrow">REPORT RESULT</div>
+                            <h3>Submit match result</h3>
+                            <p class="muted small">Paste the match ID and a screenshot link or result details for
+                                review.</p>
+                            <div class="form-group"><label>Match ID</label><input class="input" name="matchId" required>
+                            </div>
+                            <div class="form-group"><label>Proof or result</label><textarea class="input" name="proof"
+                                    rows="3" required></textarea></div><button class="btn btn-outline"
+                                type="submit">Submit report</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </section>

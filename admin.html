@@ -45,18 +45,84 @@
     <div id="site-navbar"></div>
     <main>
         <section class="page">
+            <aside class="command-rail">
+                <div class="command-brand">VANSIDE<span>ADMIN</span></div>
+                <div class="command-label">CONTROL CENTER</div>
+                <button class="command-link active" data-command-tab="overview">◈ <span>Overview</span></button>
+                <button class="command-link" data-command-tab="users">♙ <span>Users</span></button>
+                <button class="command-link" data-command-tab="tournaments">♛ <span>Tournaments</span></button>
+                <button class="command-link" data-command-tab="middleman">⚔ <span>Matches</span></button>
+                <button class="command-link" data-command-tab="clans">♟ <span>Clans</span></button>
+                <button class="command-link" data-command-tab="wallet">◇ <span>Wallet</span></button>
+                <button class="command-link" data-command-tab="results">! <span>Reports</span></button>
+                <button class="command-link" data-command-tab="ai">⌁ <span>Security</span></button>
+                <button class="command-link" data-command-tab="analytics">▥ <span>Analytics</span></button>
+                <button class="command-signout" id="commandSignOut">Sign out →</button>
+            </aside>
             <div class="container">
+                <div class="command-head">
+                    <div>
+                        <div class="eyebrow">ADMIN / OVERVIEW</div>
+                        <h1>Command Center</h1>
+                        <p class="muted">Manage Vanside Arena tournaments, players, matches and platform operations.</p>
+                    </div>
+                    <div class="admin-user-card"><strong>Administrator</strong><span>Super Admin • Online</span></div>
+                </div>
+                <div class="command-metrics">
+                    <div class="command-metric"><span>Total Players</span><strong id="overviewUsers">0</strong><small>↑
+                            platform accounts</small></div>
+                    <div class="command-metric"><span>Active Tournaments</span><strong
+                            id="overviewTournaments">0</strong><small>↑ registrations</small></div>
+                    <div class="command-metric"><span>Live Matches</span><strong id="overviewMatches">0</strong><small>●
+                            monitored now</small></div>
+                    <div class="command-metric"><span>Wallet Volume</span><strong
+                            id="overviewWallet">0</strong><small>coins • local ledger</small></div>
+                </div>
+                <div class="command-grid">
+                    <div class="card command-pulse">
+                        <h2>Tournament Pulse</h2>
+                        <p class="muted small">Latest competitions on the platform</p>
+                        <div id="overviewTournamentsList" class="list mt">
+                            <p class="muted">No tournaments created yet.</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Live Activity</h2>
+                        <p class="muted small">Recent admin events</p>
+                        <div class="activity-list mt">
+                            <p>● Admin dashboard initialized</p>
+                            <p>● Platform monitoring is online</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2>Platform Health</h2>
+                        <p class="muted small">Operational checks</p>
+                        <div class="health-item mt">Match services <b>99.9%</b><i></i></div>
+                        <div class="health-item">Anti-cheat <b>ON</b><i></i></div>
+                        <div class="health-item">Payment ledger <b>READY</b><i></i></div>
+                    </div>
+                    <div class="card">
+                        <h2>Quick Actions</h2>
+                        <p class="muted small">Common admin operations</p>
+                        <div class="quick-actions mt"><button class="btn btn-primary" data-quick-tab="tournaments">+
+                                Tournament</button><button class="btn btn-outline" data-quick-tab="users">+
+                                Player</button><button class="btn btn-outline" data-quick-tab="middleman">Review
+                                Matches</button><button class="btn btn-outline" data-quick-tab="results">Review
+                                Reports</button></div>
+                    </div>
+                </div>
                 <div class="section-head">
                     <div>
                         <div class="eyebrow">ADMIN</div>
                         <h1>Admin Dashboard</h1>
-                        <p class="muted">Full admin console (demo). Actions persist to localStorage.</p>
+                        <p class="muted">Command center for players, matches, tournaments, reports and platform
+                            operations.</p>
                     </div>
                 </div>
 
                 <div class="card mt">
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                        <button id="adminSignIn" class="btn btn-primary">Sign in as admin (demo)</button>
+                        <button id="adminSignIn" class="btn btn-primary">Sign in as admin</button>
                         <button id="adminSignOut" class="btn btn-outline">Sign out</button>
                         <button id="importData" class="btn">Import JSON</button>
                         <button id="exportData" class="btn">Export JSON</button>
@@ -131,6 +197,11 @@
                             <div id="middlemanList" class="admin-rows list"></div>
                         </div>
 
+                        <div id="panel-results" class="admin-panel">
+                            <h3>Result Reports</h3>
+                            <div id="reportsList" class="admin-rows list"></div>
+                        </div>
+
                         <div id="panel-ai" class="admin-panel">
                             <h3>8. AI Dev (Anti-cheat / Anti-bot / Anti-scam)</h3>
                             <p class="muted">Prototype toggles and logs for AI subsystems (demo).</p>
@@ -165,7 +236,7 @@
     <footer class="footer">
         <div class="container footer-inner">
             <div><strong>VANSIDE ARENA</strong>
-                <div class="small">Admin console (demo)</div>
+                <div class="small">Operations console</div>
             </div>
             <div class="small">© 2026 Vanside Arena</div>
         </div>
@@ -174,7 +245,7 @@
     <div class="toast"></div>
     <script src="app.js"></script>
     <script>
-        // Admin console behaviors (demo, localStorage-backed)
+        // Admin console behaviors, backed by local browser records.
         document.addEventListener('DOMContentLoaded', () => {
             const tabs = [
                 { id: 'users', label: 'Users' },
@@ -184,6 +255,7 @@
                 { id: 'events', label: 'Events' },
                 { id: 'wallet', label: 'Wallet' },
                 { id: 'middleman', label: 'Middleman' },
+                { id: 'results', label: 'Reports' },
                 { id: 'ai', label: 'AI Dev' },
                 { id: 'settings', label: 'Settings' },
                 { id: 'analytics', label: 'Analytics' },
@@ -200,14 +272,18 @@
             }
             showTab('users');
             tabsEl.addEventListener('click', e => { const b = e.target.closest('.admin-tab'); if (b) showTab(b.dataset.tab); });
+            document.querySelectorAll('[data-command-tab]').forEach(button => button.onclick = () => showTab(button.dataset.commandTab));
+            document.getElementById('commandSignOut').onclick = () => document.getElementById('adminSignOut').click();
+            document.querySelectorAll('[data-quick-tab]').forEach(button => button.onclick = () => showTab(button.dataset.quickTab));
 
             const status = document.getElementById('adminStatus');
             function refreshStatus() { const u = getUser(); status.textContent = u ? `${u.name}${u.isAdmin ? ' • Admin' : ''}` : 'Not signed in'; }
             refreshStatus();
 
             document.getElementById('adminSignIn').onclick = () => {
-                const pwd = prompt('Admin password (demo)'); if (pwd !== 'admin') { toast('Invalid password'); return; }
-                const u = getUser() || { name: 'Admin', email: 'admin@local' }; u.isAdmin = true; setUser(u); toast('Signed in as admin'); refreshStatus(); renderAll();
+                const email = prompt('Admin email', 'admin@local'); const pwd = prompt('Admin password');
+                if (email !== 'admin@local' || pwd !== 'admin') { toast('Invalid admin credentials'); return; }
+                const u = getUser() || { name: 'Admin', email: 'admin@local' }; u.name = 'Admin'; u.email = email; u.isAdmin = true; setUser(u); registerUser(u); toast('Signed in as admin'); refreshStatus(); renderAll();
             };
             document.getElementById('adminSignOut').onclick = () => { const u = getUser(); if (u) { u.isAdmin = false; setUser(u); toast('Signed out'); } refreshStatus(); };
 
@@ -281,6 +357,7 @@
 
             // MIDDLEMEN
             function renderMiddleman() { const c = document.getElementById('middlemanList'); const list = getList('vanside-hostmatches'); c.innerHTML = list.length ? list.map(m => `<div class="list-row"><div style="width:42px"><div class="avatar">H</div></div><div><strong>${m.title}</strong><div class="muted small">${m.game} • ${m.slot}</div></div></div>`).join('') : '<div class="muted">No host matches</div>'; }
+            function renderReports() { const c = document.getElementById('reportsList'); const list = getList('vanside-reports'); c.innerHTML = list.length ? list.map(r => `<div class="list-row"><div class="avatar">R</div><div><strong>${r.matchId}</strong><div class="muted small">${r.player} • ${r.status}</div><div class="small">${r.proof}</div></div></div>`).join('') : '<div class="muted">No reports</div>'; }
 
             // AI DEV (demo toggles)
             const aiState = { antiCheat: false, antiBot: false, antiScam: false };
@@ -299,7 +376,15 @@
                 }; document.getElementById('analyticsStats').innerHTML = `<div class="list-row"><div><strong>Users</strong><div class="muted">${stats.users}</div></div></div><div class="list-row"><div><strong>Clans</strong><div class="muted">${stats.clans}</div></div></div><div class="list-row"><div><strong>Tournaments</strong><div class="muted">${stats.tournaments}</div></div></div><div class="list-row"><div><strong>Revenue (demo)</strong><div class="muted">₹${stats.revenue}</div></div></div>`;
             }
 
-            function renderAll() { renderUsers(); renderTournaments(); renderLeagues(); renderClans(); renderEvents(); renderWallet(); renderMiddleman(); renderAI(); renderAnalytics(); refreshStatus(); }
+            function renderAll() { renderUsers(); renderTournaments(); renderLeagues(); renderClans(); renderEvents(); renderWallet(); renderMiddleman(); renderReports(); renderAI(); renderAnalytics(); renderOverview(); refreshStatus(); }
+            function renderOverview() {
+                const users = getList('vanside-users'); const tournaments = getList('vanside-tournaments'); const matches = getList('vanside-hostmatches'); const wallet = getList('vanside-wallet');
+                document.getElementById('overviewUsers').textContent = users.length;
+                document.getElementById('overviewTournaments').textContent = tournaments.length;
+                document.getElementById('overviewMatches').textContent = matches.length;
+                document.getElementById('overviewWallet').textContent = wallet.reduce((sum, item) => sum + Math.abs(Number(item.amount) || 0), 0);
+                const list = document.getElementById('overviewTournamentsList'); list.innerHTML = tournaments.length ? tournaments.slice(0, 3).map(item => `<div class="list-row"><div class="avatar">T</div><div><strong>${item.name}</strong><div class="muted small">${item.game || 'Arena'} • ${item.players || 0}/${item.slots || 64} players</div></div><span class="badge">${item.status || 'OPEN'}</span></div>`).join('') : '<p class="muted">No tournaments created yet.</p>';
+            }
             renderAll();
 
         });

@@ -43,6 +43,13 @@ function injectNavbar() {
   }
 }
 function setUser(user) { localStorage.setItem('vansideUser', JSON.stringify(user)); document.dispatchEvent(new CustomEvent('vanside:userchange')); }
+function registerUser(user) {
+  const users = JSON.parse(localStorage.getItem('vanside-users') || '[]');
+  const index = users.findIndex(item => item.email === user.email);
+  if (index >= 0) users[index] = { ...users[index], ...user };
+  else users.push({ ...user });
+  localStorage.setItem('vanside-users', JSON.stringify(users));
+}
 function coins() {
   const u = getUser(); return u?.coins ?? 0;
 }
@@ -180,6 +187,7 @@ function auth() {
     const name = nameField ? nameField.value.trim() || email.split('@')[0] : email.split('@')[0];
     if (mode === 'login' && email === 'admin@local' && password === 'admin') {
       setUser({ name: 'Admin', email, coins: 0, rank: 'Admin', wins: 0, matches: 0, isAdmin: true });
+      registerUser(getUser());
       toast('Admin logged in successfully');
       setTimeout(() => location.href = 'admin.html', 500);
       return;
@@ -192,6 +200,7 @@ function auth() {
       // give a 1000 coins starter grant for new accounts
       setUser({ name, email, coins: 1000, rank: 'Silver II', wins: 12, matches: 38 });
     }
+    registerUser(getUser());
     toast(mode === 'login' ? 'Logged in successfully' : 'Account created — welcome to Vanside');
     setTimeout(() => location.href = 'index.html', 500);
   });
@@ -215,6 +224,25 @@ function profile() {
   document.querySelectorAll('[data-rank]').forEach(e => e.textContent = u.rank);
   document.querySelectorAll('[data-wins]').forEach(e => e.textContent = u.wins);
   document.querySelectorAll('[data-matches]').forEach(e => e.textContent = u.matches);
+}
+
+function initHostMatches() {
+  const hostForm = document.getElementById('hostMatchForm');
+  const resultForm = document.getElementById('resultForm');
+  const matchesEl = document.getElementById('hostedMatches');
+  if (!hostForm && !resultForm && !matchesEl) return;
+  const getMatches = () => JSON.parse(localStorage.getItem('vanside-hostmatches') || '[]');
+  const saveMatches = matches => localStorage.setItem('vanside-hostmatches', JSON.stringify(matches));
+  function render() {
+    if (!matchesEl) return;
+    const matches = getMatches();
+    matchesEl.innerHTML = matches.length ? matches.map(match => `<div class="list-row"><div class="avatar">${match.game[0]}</div><div><strong>${match.title}</strong><div class="muted small">${match.game} • ${match.mode} • ${match.joined}/${match.slots} players</div><div class="muted small">ID: ${match.id}</div></div><button class="btn btn-primary small join-match" data-id="${match.id}">Join</button></div>`).join('') : '<p class="muted">No matches hosted yet.</p>';
+    matchesEl.querySelectorAll('.join-match').forEach(button => button.onclick = () => { const match = getMatches().find(item => item.id === button.dataset.id); if (!match) return; match.joined = Math.min(match.slots, match.joined + 1); saveMatches(getMatches().map(item => item.id === match.id ? match : item)); showRoom(match); render(); });
+  }
+  function showRoom(match) { let room = document.getElementById('matchRoom'); if (!room) { room = document.createElement('div'); room.id = 'matchRoom'; room.className = 'card mt'; matchesEl.parentElement.prepend(room); } room.innerHTML = `<h3>${match.title}</h3><p class="muted">Use these credentials in the game client.</p><div class="room-code"><strong>Room code</strong><span>${match.roomCode}</span></div><div class="room-code"><strong>Password</strong><span>${match.roomPassword || 'None'}</span></div>`; }
+  hostForm?.addEventListener('submit', event => { event.preventDefault(); if (!getUser()) return location.href = 'login.html'; const data = Object.fromEntries(new FormData(hostForm)); const match = { ...data, id: `match-${Date.now()}`, joined: 1, slots: Number(data.slots), host: getUser().name, createdAt: new Date().toISOString() }; saveMatches([match, ...getMatches()]); hostForm.reset(); toast('Match published'); render(); });
+  resultForm?.addEventListener('submit', event => { event.preventDefault(); if (!getUser()) return location.href = 'login.html'; const report = { ...Object.fromEntries(new FormData(resultForm)), id: `report-${Date.now()}`, player: getUser().name, status: 'Pending review', createdAt: new Date().toISOString() }; const reports = JSON.parse(localStorage.getItem('vanside-reports') || '[]'); localStorage.setItem('vanside-reports', JSON.stringify([report, ...reports])); resultForm.reset(); toast('Report submitted for review'); });
+  render();
 }
 
 // Initialize a game page: clans, leagues, leaderboard and tournaments
@@ -392,7 +420,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(s);
   }
 
-  injectNavbar(); initNav(); createSlidebar(); renderGames(); auth(); initCoinButtons(); profile();
+  injectNavbar(); initNav(); createSlidebar(); renderGames(); auth(); initCoinButtons(); profile(); initHostMatches();
   updateAuthBoxVisibility();
   document.addEventListener('vanside:userchange', updateAuthBoxVisibility);
   const g = document.body.dataset.game;
