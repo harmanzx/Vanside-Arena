@@ -1334,12 +1334,13 @@ function showTournamentDetails(id) {
 
         : `
            <button
+    type="button"
     class="btn btn-primary"
-    onclick="confirmTournamentJoin('${tournament.id}')"
+    id="joinTournamentBtn"
 >
     ${Number(tournament.entryFee) > 0
-          ? `Join for ${tournament.entryFee} Coins`
-          : 'Join Free Tournament'}
+        ? `Join for ${tournament.entryFee} Coins`
+        : 'Join Free Tournament'}
 </button>
           `
     }
@@ -1347,6 +1348,14 @@ function showTournamentDetails(id) {
     </div>
 
   `;
+
+  const joinButton = document.getElementById('joinTournamentBtn');
+
+  if (joinButton) {
+    joinButton.addEventListener('click', () => {
+      confirmTournamentJoin(tournament.id);
+    });
+  }
 
 }
 
