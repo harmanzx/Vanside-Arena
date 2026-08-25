@@ -245,97 +245,89 @@ function initHostMatches() {
   render();
 }
 
-// ==========================================
 // TOURNAMENT SYSTEM
-// ==========================================
 
-// One demo tournament only.
-// Everything else is created by players.
 const DEMO_TOURNAMENTS = [
-    {
-        id: 'demo-valorant',
-        game: 'valorant',
-        name: 'Vanside Community Cup',
-        format: '5v5',
-        date: '2026-08-30',
-        time: '19:30',
-        timezone: 'Asia/Kolkata',
-        entryFee: 0,
-        prize: 'Leaderboard Points',
-        maxPlayers: 10,
-        players: [],
-        host: 'Vanside Arena',
-        description: 'Free Valorant practice tournament.'
-    },
+  {
+    id: 'demo-valorant',
+    game: 'valorant',
+    name: 'Vanside Community Cup',
+    format: '5v5',
+    date: '2026-08-30',
+    time: '19:30',
+    timezone: 'Asia/Kolkata',
+    entryFee: 0,
+    prize: 'Leaderboard Points',
+    maxPlayers: 10,
+    players: [],
+    host: 'Vanside Arena',
+    description: 'Free Valorant practice tournament.'
+  },
 
-    {
-        id: 'demo-apex',
-        game: 'apex',
-        name: 'Vanside Apex Cup',
-        format: 'Trios',
-        date: '2026-08-30',
-        time: '18:00',
-        timezone: 'Asia/Kolkata',
-        entryFee: 0,
-        prize: 'Leaderboard Points',
-        maxPlayers: 18,
-        players: [],
-        host: 'Vanside Arena',
-        description: 'Free Apex practice tournament.'
-    },
+  {
+    id: 'demo-apex',
+    game: 'apex',
+    name: 'Vanside Apex Cup',
+    format: 'Trios',
+    date: '2026-08-30',
+    time: '18:00',
+    timezone: 'Asia/Kolkata',
+    entryFee: 0,
+    prize: 'Leaderboard Points',
+    maxPlayers: 18,
+    players: [],
+    host: 'Vanside Arena',
+    description: 'Free Apex practice tournament.'
+  },
 
-    {
-        id: 'demo-bgmi',
-        game: 'bgmi',
-        name: 'Vanside BGMI Cup',
-        format: 'Squad',
-        date: '2026-08-30',
-        time: '17:00',
-        timezone: 'Asia/Kolkata',
-        entryFee: 0,
-        prize: 'Leaderboard Points',
-        maxPlayers: 16,
-        players: [],
-        host: 'Vanside Arena',
-        description: 'Free BGMI practice tournament.'
-    },
+  {
+    id: 'demo-bgmi',
+    game: 'bgmi',
+    name: 'Vanside BGMI Cup',
+    format: 'Squad',
+    date: '2026-08-30',
+    time: '17:00',
+    timezone: 'Asia/Kolkata',
+    entryFee: 0,
+    prize: 'Leaderboard Points',
+    maxPlayers: 16,
+    players: [],
+    host: 'Vanside Arena',
+    description: 'Free BGMI practice tournament.'
+  },
 
-    {
-        id: 'demo-cs2',
-        game: 'cs2',
-        name: 'Vanside CS2 Cup',
-        format: '5v5',
-        date: '2026-08-30',
-        time: '20:00',
-        timezone: 'Asia/Kolkata',
-        entryFee: 0,
-        prize: 'Leaderboard Points',
-        maxPlayers: 10,
-        players: [],
-        host: 'Vanside Arena',
-        description: 'Free CS2 practice tournament.'
-    },
+  {
+    id: 'demo-cs2',
+    game: 'cs2',
+    name: 'Vanside CS2 Cup',
+    format: '5v5',
+    date: '2026-08-30',
+    time: '20:00',
+    timezone: 'Asia/Kolkata',
+    entryFee: 0,
+    prize: 'Leaderboard Points',
+    maxPlayers: 10,
+    players: [],
+    host: 'Vanside Arena',
+    description: 'Free CS2 practice tournament.'
+  },
 
-    {
-        id: 'demo-freefire',
-        game: 'freefire',
-        name: 'Vanside Free Fire Cup',
-        format: 'Squad',
-        date: '2026-08-30',
-        time: '19:00',
-        timezone: 'Asia/Kolkata',
-        entryFee: 0,
-        prize: 'Leaderboard Points',
-        maxPlayers: 12,
-        players: [],
-        host: 'Vanside Arena',
-        description: 'Free Free Fire practice tournament.'
-    }
+  {
+    id: 'demo-freefire',
+    game: 'freefire',
+    name: 'Vanside Free Fire Cup',
+    format: 'Squad',
+    date: '2026-08-30',
+    time: '19:00',
+    timezone: 'Asia/Kolkata',
+    entryFee: 0,
+    prize: 'Leaderboard Points',
+    maxPlayers: 12,
+    players: [],
+    host: 'Vanside Arena',
+    description: 'Free Free Fire practice tournament.'
+  }
 ];
-
-// ==========================================
-// TOURNAMENT STORAGE
-// ==========================================
 
 function getTournaments() {
 
@@ -343,9 +335,10 @@ function getTournaments() {
     'vanside-tournaments'
   );
 
+  // First visit: create all demo tournaments
   if (!saved) {
 
-    const firstData = DEMO_TOURNAMENTS;
+    const firstData = [...DEMO_TOURNAMENTS];
 
     localStorage.setItem(
       'vanside-tournaments',
@@ -356,9 +349,58 @@ function getTournaments() {
   }
 
   try {
-    return JSON.parse(saved);
+
+    const tournaments =
+      JSON.parse(saved);
+
+    if (!Array.isArray(tournaments)) {
+      throw new Error('Invalid tournament data');
+    }
+
+    // Add any missing demo tournaments
+    // without deleting player-created tournaments
+    const existingIds =
+      new Set(
+        tournaments.map(
+          tournament => tournament.id
+        )
+      );
+
+    const missingDemos =
+      DEMO_TOURNAMENTS.filter(
+        tournament =>
+          !existingIds.has(tournament.id)
+      );
+
+    if (missingDemos.length > 0) {
+
+      const merged =
+        [
+          ...tournaments,
+          ...missingDemos
+        ];
+
+      localStorage.setItem(
+        'vanside-tournaments',
+        JSON.stringify(merged)
+      );
+
+      return merged;
+    }
+
+    return tournaments;
+
   } catch {
-    return DEMO_TOURNAMENTS;
+
+    const firstData =
+      [...DEMO_TOURNAMENTS];
+
+    localStorage.setItem(
+      'vanside-tournaments',
+      JSON.stringify(firstData)
+    );
+
+    return firstData;
   }
 }
 
@@ -1291,19 +1333,14 @@ function showTournamentDetails(id) {
           `
 
         : `
-            <button
-              class="btn btn-primary"
-              onclick="
-                confirmTournamentJoin(
-                  '${tournament.id}'
-                )
-              "
-            >
-              ${Number(tournament.entryFee) > 0
+           <button
+    class="btn btn-primary"
+    onclick="confirmTournamentJoin('${tournament.id}')"
+>
+    ${Number(tournament.entryFee) > 0
           ? `Join for ${tournament.entryFee} Coins`
-          : 'Join Free Tournament'
-        }
-            </button>
+          : 'Join Free Tournament'}
+</button>
           `
     }
 
