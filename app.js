@@ -245,160 +245,1398 @@ function initHostMatches() {
   render();
 }
 
-// Initialize a game page: clans, leagues, leaderboard and tournaments
-function initGamePage(gameKey) {
-  const clansEl = document.getElementById('clans');
-  const leaguesEl = document.getElementById('leagues');
-  const lbEl = document.getElementById('leaderboard');
-  const tListEl = document.getElementById('tournamentList');
-  const tDetailEl = document.getElementById('tournamentDetail');
-  if (!tListEl && !clansEl && !leaguesEl) return;
+// ==========================================
+// TOURNAMENT SYSTEM
+// ==========================================
 
-  // sample data
-  const sampleClans = ['Iron Wolves', 'Phantom Squad', 'Nova Elite'].map((n, i) => ({ name: n, members: 10 + i * 3, tag: `#${100 + i}` }));
-  const sampleLeagues = ['Open Cup', 'Pro Ladder', 'Amateur Series'];
-  const sampleLeaderboard = Array.from({ length: 6 }).map((_, i) => ({ name: `Player${i + 1}`, score: 1200 - i * 30 }));
-  const sampleTournaments = [
-    { id: gameKey + '-t1', name: `${gameKey.toUpperCase()} Weekly Cup`, fee: 0, slots: 64, date: '2026-09-02', desc: 'Open weekly cup — free to enter.' },
-    { id: gameKey + '-t2', name: `${gameKey.toUpperCase()} Ranked Clash`, fee: 50, slots: 32, date: '2026-09-10', desc: 'Ranked format with entry fee.' },
-    { id: gameKey + '-t3', name: `${gameKey.toUpperCase()} Invitational`, fee: 100, slots: 16, date: '2026-10-05', desc: 'Invite only showcase (sample).' }
-  ];
+// One demo tournament only.
+// Everything else is created by players.
+const DEMO_TOURNAMENTS = [
+    {
+        id: 'demo-valorant',
+        game: 'valorant',
+        name: 'Vanside Community Cup',
+        format: '5v5',
+        date: '2026-08-30',
+        time: '19:30',
+        timezone: 'Asia/Kolkata',
+        entryFee: 0,
+        prize: 'Leaderboard Points',
+        maxPlayers: 10,
+        players: [],
+        host: 'Vanside Arena',
+        description: 'Free Valorant practice tournament.'
+    },
 
-  // Load persisted clans per game (fallback to sample)
-  const allClans = JSON.parse(localStorage.getItem('vanside-clans') || '{}');
-  const clansData = allClans[gameKey] || sampleClans;
+    {
+        id: 'demo-apex',
+        game: 'apex',
+        name: 'Vanside Apex Cup',
+        format: 'Trios',
+        date: '2026-08-30',
+        time: '18:00',
+        timezone: 'Asia/Kolkata',
+        entryFee: 0,
+        prize: 'Leaderboard Points',
+        maxPlayers: 18,
+        players: [],
+        host: 'Vanside Arena',
+        description: 'Free Apex practice tournament.'
+    },
 
-  // render tournaments first (top)
-  if (tListEl) {
-    tListEl.innerHTML = sampleTournaments.map(t => `
-      <div class="list-row" data-tid="${t.id}" data-fee="${t.fee}">
-        <div style="width:42px"><div class="avatar">T</div></div>
-        <div><strong>${t.name}</strong><div class="muted small">${t.date} • ${t.slots} slots • ${t.fee ? `Fee ${t.fee} coins` : 'Free'}</div></div>
-        <div><button class="btn btn-primary small" data-open="${t.id}">Open</button></div>
-      </div>
-    `).join('');
+    {
+        id: 'demo-bgmi',
+        game: 'bgmi',
+        name: 'Vanside BGMI Cup',
+        format: 'Squad',
+        date: '2026-08-30',
+        time: '17:00',
+        timezone: 'Asia/Kolkata',
+        entryFee: 0,
+        prize: 'Leaderboard Points',
+        maxPlayers: 16,
+        players: [],
+        host: 'Vanside Arena',
+        description: 'Free BGMI practice tournament.'
+    },
 
-    // handle open click (delegated)
-    tListEl.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-open]');
-      if (!btn) return;
-      const tid = btn.dataset.open;
-      const t = sampleTournaments.find(x => x.id === tid);
-      if (t) showTournamentDetails(t, tDetailEl);
-    });
+    {
+        id: 'demo-cs2',
+        game: 'cs2',
+        name: 'Vanside CS2 Cup',
+        format: '5v5',
+        date: '2026-08-30',
+        time: '20:00',
+        timezone: 'Asia/Kolkata',
+        entryFee: 0,
+        prize: 'Leaderboard Points',
+        maxPlayers: 10,
+        players: [],
+        host: 'Vanside Arena',
+        description: 'Free CS2 practice tournament.'
+    },
+
+    {
+        id: 'demo-freefire',
+        game: 'freefire',
+        name: 'Vanside Free Fire Cup',
+        format: 'Squad',
+        date: '2026-08-30',
+        time: '19:00',
+        timezone: 'Asia/Kolkata',
+        entryFee: 0,
+        prize: 'Leaderboard Points',
+        maxPlayers: 12,
+        players: [],
+        host: 'Vanside Arena',
+        description: 'Free Free Fire practice tournament.'
+    }
+];
+
+// ==========================================
+// TOURNAMENT STORAGE
+// ==========================================
+
+function getTournaments() {
+
+  const saved = localStorage.getItem(
+    'vanside-tournaments'
+  );
+
+  if (!saved) {
+
+    const firstData = DEMO_TOURNAMENTS;
+
+    localStorage.setItem(
+      'vanside-tournaments',
+      JSON.stringify(firstData)
+    );
+
+    return firstData;
   }
 
-  // render leagues (middle)
-  if (leaguesEl) leaguesEl.innerHTML = sampleLeagues.map(l => `<div class="list-row"><div style="width:42px"></div><div><strong>${l}</strong><div class="muted small">Seasonal league</div></div></div>`).join('');
-
-  // render clans (bottom)
-  if (clansEl) {
-    clansEl.innerHTML = (clansData || []).map(c => `
-      <div class="list-row" data-tag="${c.tag}">
-        <div class="avatar">${(c.name || '?')[0]}</div>
-        <div><strong>${c.name}</strong><div class="muted">${c.members} members • ${c.tag}</div></div>
-        <div><button class="btn btn-outline small view-clan" data-tag="${c.tag}">View</button> <button class="btn btn-primary small join-clan-btn" data-tag="${c.tag}">Join</button></div>
-      </div>
-    `).join('');
+  try {
+    return JSON.parse(saved);
+  } catch {
+    return DEMO_TOURNAMENTS;
   }
-
-  // render leaderboard
-  if (lbEl) lbEl.innerHTML = `<ol>${sampleLeaderboard.map(p => `<li style="margin:8px 0"><strong>${p.name}</strong> <span class="muted">${p.score}</span></li>`).join('')}</ol>`;
-
-  // bind create/join page-level buttons
-  document.querySelectorAll('.create-clan').forEach(btn => {
-    btn.onclick = () => {
-      if (!getUser()) { location.href = 'login.html'; return; }
-      const name = prompt('Enter clan name');
-      if (!name) return;
-      let tag = prompt('Enter clan tag (e.g. #123) (leave blank for auto)');
-      if (!tag) tag = `#${Math.floor(100 + Math.random() * 900)}`;
-      const obj = JSON.parse(localStorage.getItem('vanside-clans') || '{}');
-      obj[gameKey] = obj[gameKey] || [];
-      obj[gameKey].push({ name, members: 1, tag });
-      localStorage.setItem('vanside-clans', JSON.stringify(obj));
-      toast('Clan created');
-      initGamePage(gameKey);
-    };
-  });
-
-  document.querySelectorAll('.join-clan').forEach(btn => {
-    btn.onclick = () => {
-      if (!getUser()) { location.href = 'login.html'; return; }
-      const tag = prompt('Enter clan tag to join (e.g. #100)');
-      if (!tag) return;
-      const obj = JSON.parse(localStorage.getItem('vanside-clans') || '{}');
-      const list = obj[gameKey] || [];
-      const clan = list.find(c => c.tag === tag);
-      if (!clan) { toast('Clan not found'); return; }
-      clan.members = (clan.members || 0) + 1;
-      obj[gameKey] = list; localStorage.setItem('vanside-clans', JSON.stringify(obj));
-      toast('Joined clan ' + clan.name);
-      initGamePage(gameKey);
-    };
-  });
-
-  // per-clan join/view handlers
-  document.querySelectorAll('.join-clan-btn').forEach(b => b.onclick = (e) => {
-    if (!getUser()) { location.href = 'login.html'; return; }
-    const tag = e.currentTarget.dataset.tag;
-    const obj = JSON.parse(localStorage.getItem('vanside-clans') || '{}');
-    const list = obj[gameKey] || [];
-    const clan = list.find(c => c.tag === tag);
-    if (clan) { clan.members = (clan.members || 0) + 1; obj[gameKey] = list; localStorage.setItem('vanside-clans', JSON.stringify(obj)); toast('Joined ' + clan.name); initGamePage(gameKey); }
-  });
-
-  document.querySelectorAll('.view-clan').forEach(b => b.onclick = (e) => {
-    const tag = e.currentTarget.dataset.tag;
-    const obj = JSON.parse(localStorage.getItem('vanside-clans') || '{}');
-    const list = obj[gameKey] || [];
-    const clan = list.find(c => c.tag === tag);
-    if (clan) alert(`${clan.name}\nMembers: ${clan.members}\nTag: ${clan.tag}`);
-  });
 }
 
-function showTournamentDetails(t, container) {
-  if (!container) return;
-  container.style.display = 'block';
-  container.innerHTML = `
-    <h3>${t.name}</h3>
-    <p class="muted">${t.date} • ${t.slots} slots</p>
-    <p>${t.desc}</p>
-    <div style="margin-top:12px">${t.fee ? `<button class="btn btn-primary" data-join="${t.id}" data-fee="${t.fee}">Join tournament ${t.fee} coins</button>` : `<button class="btn btn-primary" data-join="${t.id}" data-fee="0">Join tournament (Free)</button>`} <button class="btn btn-outline" data-close>Close</button></div>
+
+function saveTournaments(tournaments) {
+
+  localStorage.setItem(
+    'vanside-tournaments',
+    JSON.stringify(tournaments)
+  );
+
+}
+
+
+function getJoinedTournaments() {
+
+  try {
+
+    return JSON.parse(
+      localStorage.getItem(
+        'vanside-joined-tournaments'
+      ) || '[]'
+    );
+
+  } catch {
+
+    return [];
+
+  }
+
+}
+
+
+function saveJoinedTournaments(list) {
+
+  localStorage.setItem(
+    'vanside-joined-tournaments',
+    JSON.stringify(list)
+  );
+
+}
+
+
+// ==========================================
+// USER TIMEZONE
+// ==========================================
+
+function getUserTimezone() {
+
+  return (
+    Intl.DateTimeFormat()
+      .resolvedOptions()
+      .timeZone || 'UTC'
+  );
+
+}
+
+
+// ==========================================
+// TOURNAMENT TIME
+// ==========================================
+
+function formatTournamentTime(tournament) {
+
+  if (tournament.startAt) {
+
+    return new Intl.DateTimeFormat(
+      undefined,
+      {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short'
+      }
+    ).format(
+      new Date(tournament.startAt)
+    );
+
+  }
+
+  return `${tournament.date} ${tournament.time}`;
+}
+
+function getTournamentStatus(tournament) {
+
+  if (!tournament.startAt) {
+    return 'UPCOMING';
+  }
+
+  const start =
+    new Date(tournament.startAt);
+
+  const end =
+    new Date(
+      start.getTime() +
+      3 * 60 * 60 * 1000
+    );
+
+  const now = new Date();
+
+  if (now < start) {
+    return 'UPCOMING';
+  }
+
+  if (now < end) {
+    return 'LIVE';
+  }
+
+  return 'COMPLETED';
+}
+
+
+// ==========================================
+// INIT GAME PAGE
+// ==========================================
+
+function initGamePage(gameKey) {
+
+  const tournamentList =
+    document.getElementById(
+      'tournamentList'
+    );
+
+  if (!tournamentList) return;
+
+  const tournaments =
+    getTournaments().filter(
+      tournament =>
+        tournament.game === gameKey
+    );
+
+  const joined =
+    getJoinedTournaments();
+
+  // ----------------------------------------
+  // NO TOURNAMENTS
+  // ----------------------------------------
+
+  if (!tournaments.length) {
+
+    tournamentList.innerHTML = `
+      <div class="card">
+        <strong>No tournaments yet.</strong>
+
+        <p class="muted small mt">
+          Be the first person to host one.
+        </p>
+      </div>
+    `;
+
+  }
+
+  // ----------------------------------------
+  // TOURNAMENT CARDS
+  // ----------------------------------------
+
+  else {
+
+    tournamentList.innerHTML =
+      tournaments.map(tournament => {
+
+        const isJoined =
+          joined.includes(
+            tournament.id
+          );
+
+        const players =
+          Array.isArray(tournament.players)
+            ? tournament.players
+            : [];
+
+        const full =
+          players.length >=
+          Number(tournament.maxPlayers);
+
+        return `
+
+          <div class="list-row">
+
+            <div class="avatar">
+              ${tournament.game
+            .charAt(0)
+            .toUpperCase()}
+            </div>
+
+            <div style="flex:1">
+
+              <strong>
+                ${escapeHTML(tournament.name)}
+              </strong>
+
+              <div class="muted small">
+                📅
+                ${formatTournamentTime(tournament)}
+              </div>
+
+              <div class="muted small">
+                🎮 ${escapeHTML(tournament.format)}
+                ·
+                👥 ${players.length}/${tournament.maxPlayers}
+              </div>
+
+              <div class="muted small">
+
+                ${Number(tournament.entryFee) > 0
+            ? `🪙 ${tournament.entryFee} coins`
+            : '🆓 Free'
+          }
+
+                · ${getTournamentStatus(tournament)}
+
+              </div>
+
+            </div>
+
+            <button
+              class="btn btn-primary"
+              onclick="
+                showTournamentDetails(
+                  '${tournament.id}'
+                )
+              "
+            >
+              ${isJoined
+            ? 'Joined'
+            : full
+              ? 'Full'
+              : 'View'
+          }
+            </button>
+
+          </div>
+
+        `;
+
+      }).join('');
+
+  }
+
+}
+
+
+// ==========================================
+// HOST TOURNAMENT FORM
+// ==========================================
+
+function showHostTournamentForm(gameKey) {
+
+  const detail =
+    document.getElementById(
+      'tournamentDetail'
+    );
+
+  if (!detail) return;
+
+  detail.style.display = 'block';
+
+  detail.innerHTML = `
+
+    <div class="section-head">
+
+      <div>
+
+        <div class="eyebrow">
+          HOST TOURNAMENT
+        </div>
+
+        <h3>
+          Create Tournament
+        </h3>
+
+      </div>
+
+    </div>
+
+    <div class="form-group">
+
+      <label>Tournament Name</label>
+
+      <input
+        id="hostTournamentName"
+        class="input"
+        placeholder="Friday Night Cup"
+      >
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Game</label>
+
+      <select
+        id="hostTournamentGame"
+        class="input"
+      >
+
+        <option value="valorant"
+          ${gameKey === 'valorant' ? 'selected' : ''}>
+          VALORANT
+        </option>
+
+        <option value="freefire"
+          ${gameKey === 'freefire' ? 'selected' : ''}>
+          Free Fire
+        </option>
+
+        <option value="cs2"
+          ${gameKey === 'cs2' ? 'selected' : ''}>
+          CS2
+        </option>
+
+        <option value="bgmi"
+          ${gameKey === 'bgmi' ? 'selected' : ''}>
+          BGMI
+        </option>
+
+        <option value="apex"
+          ${gameKey === 'apex' ? 'selected' : ''}>
+          Apex Legends
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Format</label>
+
+      <select
+        id="hostTournamentFormat"
+        class="input"
+      >
+
+        <option>1v1</option>
+        <option>2v2</option>
+        <option>3v3</option>
+        <option>5v5</option>
+        <option>Squad</option>
+        <option>Trios</option>
+
+      </select>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Date</label>
+
+      <input
+        id="hostTournamentDate"
+        class="input"
+        type="date"
+      >
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Start Time</label>
+
+      <input
+        id="hostTournamentTime"
+        class="input"
+        type="time"
+      >
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Timezone</label>
+
+      <input
+        class="input"
+        value="${getUserTimezone()}"
+        disabled
+      >
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Maximum Players</label>
+
+      <input
+        id="hostTournamentSlots"
+        class="input"
+        type="number"
+        min="2"
+        value="10"
+      >
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Entry Type</label>
+
+      <select
+        id="hostTournamentFeeType"
+        class="input"
+      >
+
+        <option value="free">
+          Free Tournament
+        </option>
+
+        <option value="paid">
+          Paid Tournament
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div
+      id="paidFeeGroup"
+      class="form-group"
+      style="display:none"
+    >
+
+      <label>Entry Fee</label>
+
+      <input
+        id="hostTournamentFee"
+        class="input"
+        type="number"
+        min="1"
+        value="500"
+      >
+
+      <p class="muted small">
+        60% goes to the host and 40% goes
+        to Vanside Arena.
+      </p>
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Prize / Reward</label>
+
+      <input
+        id="hostTournamentPrize"
+        class="input"
+        placeholder="Winner Prize"
+      >
+
+    </div>
+
+
+    <div class="form-group">
+
+      <label>Description</label>
+
+      <textarea
+        id="hostTournamentDescription"
+        class="input"
+        rows="4"
+        placeholder="Tell players about your tournament..."
+      ></textarea>
+
+    </div>
+
+
+    <div
+      style="
+        display:flex;
+        gap:10px;
+        margin-top:18px;
+      "
+    >
+
+      <button
+        class="btn btn-outline"
+        onclick="
+          closeTournamentDetail()
+        "
+      >
+        Cancel
+      </button>
+
+      <button
+        class="btn btn-primary"
+        onclick="
+          createTournament()
+        "
+      >
+        Create Tournament
+      </button>
+
+    </div>
+
   `;
 
-  container.querySelector('[data-close]')?.addEventListener('click', () => { container.style.display = 'none'; });
-  container.querySelector('[data-join]')?.addEventListener('click', e => {
-    const fee = +e.target.dataset.fee; const id = e.target.dataset.join;
-    if (!getUser()) return location.href = 'login.html';
-    if (fee > 0) {
-      showConfirm(`Join ${t.name} for ${fee} coins?`, () => joinTournament(id, fee));
-    } else {
-      joinTournament(id, 0);
-    }
-  });
+
+  document
+    .getElementById(
+      'hostTournamentFeeType'
+    )
+    .addEventListener(
+      'change',
+      function () {
+
+        document.getElementById(
+          'paidFeeGroup'
+        ).style.display =
+          this.value === 'paid'
+            ? 'block'
+            : 'none';
+
+      }
+    );
+
 }
+
+
+// ==========================================
+// CREATE TOURNAMENT
+// ==========================================
+
+function createTournament() {
+
+  const user = getUser();
+
+  if (!user) {
+
+    location.href =
+      'login.html';
+
+    return;
+
+  }
+
+
+  const name =
+    document.getElementById(
+      'hostTournamentName'
+    ).value.trim();
+
+  const game =
+    document.getElementById(
+      'hostTournamentGame'
+    ).value;
+
+  const format =
+    document.getElementById(
+      'hostTournamentFormat'
+    ).value;
+
+  const date =
+    document.getElementById(
+      'hostTournamentDate'
+    ).value;
+
+  const time =
+    document.getElementById(
+      'hostTournamentTime'
+    ).value;
+
+  const slots =
+    Number(
+      document.getElementById(
+        'hostTournamentSlots'
+      ).value
+    );
+
+  const feeType =
+    document.getElementById(
+      'hostTournamentFeeType'
+    ).value;
+
+  const fee =
+    feeType === 'paid'
+      ? Number(
+        document.getElementById(
+          'hostTournamentFee'
+        ).value
+      )
+      : 0;
+
+  const prize =
+    document.getElementById(
+      'hostTournamentPrize'
+    ).value.trim();
+
+  const description =
+    document.getElementById(
+      'hostTournamentDescription'
+    ).value.trim();
+
+
+  if (!name) {
+
+    toast(
+      'Enter a tournament name.'
+    );
+
+    return;
+
+  }
+
+
+  if (!date || !time) {
+
+    toast(
+      'Choose a date and time.'
+    );
+
+    return;
+
+  }
+
+
+  if (slots < 2) {
+
+    toast(
+      'Players must be at least 2.'
+    );
+
+    return;
+
+  }
+
+
+  if (feeType === 'paid' && fee <= 0) {
+
+    toast(
+      'Enter a valid entry fee.'
+    );
+
+    return;
+
+  }
+
+
+  // Browser converts the host's local
+  // date/time into a real UTC timestamp.
+  const startAt =
+    new Date(
+      `${date}T${time}:00`
+    ).toISOString();
+
+
+  const tournament = {
+
+    id:
+      `tournament-${Date.now()}`,
+
+    game,
+
+    name,
+
+    format,
+
+    date,
+
+    time,
+
+    timezone:
+      getUserTimezone(),
+
+    startAt,
+
+    entryFee:
+      fee,
+
+    prize:
+      prize ||
+      (
+        fee > 0
+          ? 'Winner Prize'
+          : 'Leaderboard Points'
+      ),
+
+    maxPlayers:
+      slots,
+
+    players: [],
+
+    host:
+      user.name ||
+      'Player',
+
+    description:
+      description ||
+      'Community tournament hosted on Vanside Arena.'
+
+  };
+
+
+  const tournaments =
+    getTournaments();
+
+  tournaments.unshift(
+    tournament
+  );
+
+  saveTournaments(
+    tournaments
+  );
+
+
+  closeTournamentDetail();
+
+  toast(
+    'Tournament created!'
+  );
+
+
+  // Show the game where the tournament
+  // was created.
+  initGamePage(game);
+
+}
+
+
+// ==========================================
+// SHOW TOURNAMENT DETAILS
+// ==========================================
+
+function showTournamentDetails(id) {
+
+  const tournament =
+    getTournaments().find(
+      item => item.id === id
+    );
+
+  if (!tournament) return;
+
+
+  const detail =
+    document.getElementById(
+      'tournamentDetail'
+    );
+
+  if (!detail) return;
+
+
+  const players =
+    Array.isArray(tournament.players)
+      ? tournament.players
+      : [];
+
+
+  const joined =
+    getJoinedTournaments()
+      .includes(
+        tournament.id
+      );
+
+
+  const full =
+    players.length >=
+    Number(tournament.maxPlayers);
+
+
+  detail.style.display =
+    'block';
+
+
+  detail.innerHTML = `
+
+    <div class="section-head">
+
+      <div>
+
+        <div class="eyebrow">
+          ${escapeHTML(
+    tournament.game.toUpperCase()
+  )}
+        </div>
+
+        <h3>
+          ${escapeHTML(
+    tournament.name
+  )}
+        </h3>
+
+      </div>
+
+      <span class="badge">
+        ${getTournamentStatus(tournament)}
+      </span>
+
+    </div>
+
+
+    <p class="muted">
+      ${escapeHTML(
+    tournament.description
+  )}
+    </p>
+
+
+    <div class="card mt">
+
+      <div>
+        📅
+        <strong>
+          ${formatTournamentTime(tournament)}
+        </strong>
+      </div>
+
+      <div class="muted small mt">
+        Timezone:
+        ${escapeHTML(
+    tournament.timezone || 'UTC'
+  )}
+      </div>
+
+      <div class="mt">
+        🎮 Format:
+        <strong>
+          ${escapeHTML(
+    tournament.format
+  )}
+        </strong>
+      </div>
+
+      <div class="mt">
+        👥 Players:
+        <strong>
+          ${players.length}/${tournament.maxPlayers}
+        </strong>
+      </div>
+
+      <div class="mt">
+        👤 Host:
+        <strong>
+          ${escapeHTML(
+    tournament.host
+  )}
+        </strong>
+      </div>
+
+      <div class="mt">
+        🏆 Prize:
+        <strong>
+          ${escapeHTML(
+    tournament.prize
+  )}
+        </strong>
+      </div>
+
+      <div class="mt">
+
+        ${Number(tournament.entryFee) > 0
+
+      ? `
+              🪙 Entry:
+              <strong>
+                ${tournament.entryFee} coins
+              </strong>
+
+              <div class="muted small mt">
+                Host receives 60%.
+                Vanside Arena keeps 40%.
+              </div>
+            `
+
+      : `
+              🆓
+              <strong>
+                Free Entry
+              </strong>
+
+              <div class="muted small mt">
+                Free tournaments are for
+                practice and leaderboard points.
+              </div>
+            `
+    }
+
+      </div>
+
+    </div>
+
+
+    <div
+      style="
+        display:flex;
+        gap:10px;
+        margin-top:18px;
+      "
+    >
+
+      <button
+        class="btn btn-outline"
+        onclick="
+          closeTournamentDetail()
+        "
+      >
+        Close
+      </button>
+
+
+      ${joined
+
+      ? `
+            <button
+              class="btn btn-primary"
+              disabled
+            >
+              ✓ Joined
+            </button>
+          `
+
+      : full
+
+        ? `
+            <button
+              class="btn btn-primary"
+              disabled
+            >
+              Tournament Full
+            </button>
+          `
+
+        : `
+            <button
+              class="btn btn-primary"
+              onclick="
+                confirmTournamentJoin(
+                  '${tournament.id}'
+                )
+              "
+            >
+              ${Number(tournament.entryFee) > 0
+          ? `Join for ${tournament.entryFee} Coins`
+          : 'Join Free Tournament'
+        }
+            </button>
+          `
+    }
+
+    </div>
+
+  `;
+
+}
+
+
+// ==========================================
+// JOIN TOURNAMENT
+// ==========================================
+
+function confirmTournamentJoin(id) {
+
+  const user =
+    getUser();
+
+  if (!user) {
+
+    location.href =
+      'login.html';
+
+    return;
+
+  }
+
+
+  const tournaments =
+    getTournaments();
+
+  const tournament =
+    tournaments.find(
+      item => item.id === id
+    );
+
+  if (!tournament) return;
+
+
+  const fee =
+    Number(
+      tournament.entryFee || 0
+    );
+
+
+  const balance =
+    Number(
+      user.coins || 0
+    );
+
+
+  if (fee > balance) {
+
+    toast(
+      `You need ${fee} coins. You have ${balance}.`
+    );
+
+    return;
+
+  }
+
+
+  const question =
+    fee > 0
+
+      ? `Join ${tournament.name}?\n\n` +
+      `Entry fee: ${fee} coins\n` +
+      `Your balance: ${balance} coins`
+
+      : `Join ${tournament.name}?\n\n` +
+      `This is a FREE tournament for leaderboard points.`;
+
+
+  showConfirm(
+    question,
+    () => {
+
+      const current =
+        getTournaments().find(
+          item => item.id === id
+        );
+
+      if (!current) return;
+
+
+      const players =
+        Array.isArray(current.players)
+          ? current.players
+          : [];
+
+
+      if (
+        players.length >=
+        Number(current.maxPlayers)
+      ) {
+
+        toast(
+          'Tournament is full.'
+        );
+
+        return;
+
+      }
+
+
+      const playerName =
+        user.name ||
+        'Player';
+
+
+      if (
+        players.includes(
+          playerName
+        )
+      ) {
+
+        toast(
+          'You already joined.'
+        );
+
+        return;
+
+      }
+
+
+      // Deduct demo coins for paid entry.
+      user.coins =
+        balance - fee;
+
+      setUser(user);
+
+      updateCoins();
+
+
+      players.push(
+        playerName
+      );
+
+
+      current.players =
+        players;
+
+
+      saveTournaments(
+        tournaments
+      );
+
+
+      const joined =
+        getJoinedTournaments();
+
+
+      if (!joined.includes(id)) {
+
+        joined.push(id);
+
+        saveJoinedTournaments(
+          joined
+        );
+
+      }
+
+
+      closeTournamentDetail();
+
+      toast(
+        fee > 0
+          ? `Joined for ${fee} coins!`
+          : 'Joined tournament!'
+      );
+
+
+      initGamePage(
+        current.game
+      );
+
+    }
+  );
+
+}
+
+
+// ==========================================
+// CONFIRM / CANCEL MODAL
+// ==========================================
 
 function showConfirm(message, onConfirm) {
-  let modal = document.getElementById('vanside-confirm');
+
+  const modal =
+    document.getElementById(
+      'confirmModal'
+    );
+
   if (!modal) {
-    modal = document.createElement('div'); modal.id = 'vanside-confirm'; modal.className = 'modal';
-    modal.innerHTML = `<div class="modal-card"><p id="vanside-confirm-text"></p><div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-primary" id="vanside-confirm-ok">Confirm</button><button class="btn btn-outline" id="vanside-confirm-cancel">Cancel</button></div></div>`;
-    document.body.appendChild(modal);
+
+    if (
+      window.confirm(message)
+    ) {
+      onConfirm();
+    }
+
+    return;
+
   }
-  document.getElementById('vanside-confirm-text').textContent = message;
-  modal.style.display = 'block';
-  document.getElementById('vanside-confirm-cancel').onclick = () => { modal.style.display = 'none'; };
-  document.getElementById('vanside-confirm-ok').onclick = () => { modal.style.display = 'none'; onConfirm?.(); };
+
+
+  modal.style.display =
+    'flex';
+
+
+  modal.innerHTML = `
+
+    <div class="modal-card">
+
+      <h3>
+        Confirm Entry
+      </h3>
+
+      <p class="muted">
+        ${escapeHTML(message).replace(
+    /\n/g,
+    '<br>'
+  )}
+      </p>
+
+      <div
+        style="
+          display:flex;
+          gap:10px;
+          margin-top:18px;
+        "
+      >
+
+        <button
+          class="btn btn-outline"
+          onclick="
+            closeConfirm()
+          "
+        >
+          Cancel
+        </button>
+
+        <button
+          class="btn btn-primary"
+          id="confirmJoinBtn"
+        >
+          Confirm
+        </button>
+
+      </div>
+
+    </div>
+
+  `;
+
+
+  document
+    .getElementById(
+      'confirmJoinBtn'
+    )
+    .onclick = () => {
+
+      closeConfirm();
+
+      onConfirm();
+
+    };
+
 }
 
-function joinTournament(id, fee) {
-  const u = getUser();
-  if (!u) { location.href = 'login.html'; return; }
-  if ((u.coins || 0) < fee) { toast('Insufficient coins to join'); return; }
-  u.coins = (u.coins || 0) - fee; setUser(u); updateCoins(); toast('Joined tournament successfully');
+
+function closeConfirm() {
+
+  const modal =
+    document.getElementById(
+      'confirmModal'
+    );
+
+  if (modal) {
+
+    modal.style.display =
+      'none';
+
+    modal.innerHTML = '';
+
+  }
+
 }
 
+
+function closeTournamentDetail() {
+
+  const detail =
+    document.getElementById(
+      'tournamentDetail'
+    );
+
+  if (detail) {
+
+    detail.style.display =
+      'none';
+
+    detail.innerHTML = '';
+
+  }
+
+}
+function escapeHTML(value) {
+
+  return String(value ?? '')
+    .replace(
+      /&/g,
+      '&amp;'
+    )
+    .replace(
+      /</g,
+      '&lt;'
+    )
+    .replace(
+      />/g,
+      '&gt;'
+    )
+    .replace(
+      /"/g,
+      '&quot;'
+    )
+    .replace(
+      /'/g,
+      '&#039;'
+    );
+
+}
 function updateAuthBoxVisibility() {
   const u = getUser();
   document.querySelectorAll('.auth-box').forEach(el => {

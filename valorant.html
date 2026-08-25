@@ -14,6 +14,9 @@
     <main>
         <section class="page">
             <div class="container">
+                <img src="images/valo.jpg" alt="Valorant" class="game-banner">
+
+
                 <div class="section-head">
                     <div>
                         <div class="eyebrow">VALORANT</div>
@@ -24,10 +27,24 @@
 
                 <div class="two-col mt">
                     <div>
-                        <h3>Tournaments</h3>
+                        <div class="section-head">
+                            <h3>Tournaments</h3>
+
+                            <button id="hostTournamentBtn" class="btn btn-primary"
+                                onclick="showHostTournamentForm('valorant')">
+                                + Host Tournament
+                            </button>
+
+
+
+                        </div>
+
                         <div class="card mt">
                             <div id="tournamentList" class="list"></div>
                         </div>
+                        <div id="tournamentDetail" class="card mt" style="display:none;">
+                        </div>
+
 
                         <h3 class="mt">Leagues</h3>
                         <div class="list mt" id="leagues"></div>
@@ -47,9 +64,9 @@
                         </div>
                     </div>
 
-                    <div>
-                        <div id="tournamentDetail" class="card mt" style="display:none;"></div>
-                    </div>
+
+
+
                 </div>
             </div>
         </section>
@@ -68,4 +85,4 @@
     <script src="app.js"></script>
 </body>
 
-</html>
+</html>>
