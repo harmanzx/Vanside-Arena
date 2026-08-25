@@ -1,0 +1,13 @@
+/* Main stylesheet: loads the modular CSS files */
+@import url("./base.css");
+@import url("./navbar.css");
+@import url("./home.css");
+@import url("./games.css");
+@import url("./admin-dashboard.css");
+@import url("./game-cards.css");
+@import url("./layout.css");
+@import url("./forms-auth.css");
+@import url("./profile-dashboard.css");
+@import url("./chat.css");
+@import url("./components.css");
+@import url("./responsive.css");

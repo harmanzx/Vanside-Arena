@@ -1,0 +1,129 @@
+.form-card {
+  max-width: 520px;
+  margin: auto
+}
+
+.form-group {
+  margin-bottom: 15px
+}
+
+.form-group label {
+  display: block;
+  color: #aeb9c6;
+  font-size: .82rem;
+  margin-bottom: 6px
+}
+
+.input,
+.select {
+  width: 100%;
+  background: #081522;
+  border: 1px solid rgba(199, 211, 224, .13);
+  color: #fff;
+  padding: 12px 13px;
+  border-radius: 9px;
+  outline: none
+}
+
+.input:focus,
+.select:focus {
+  border-color: rgba(79, 163, 209, .55)
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 100px 20px 40px
+}
+
+.auth-box {
+  width: min(480px, 100%);
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(7, 17, 31, .88);
+  box-shadow: var(--shadow)
+}
+
+.auth-box h1 {
+  font-size: 3.2rem
+}
+
+.auth-switch {
+  display: flex;
+  gap: 6px;
+  background: #091827;
+  padding: 5px;
+  border-radius: 10px;
+  margin: 20px 0
+}
+
+.auth-switch button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #8995a4;
+  padding: 9px;
+  border-radius: 7px
+}
+
+.auth-switch button.active {
+  background: #183a57;
+  color: #fff
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px
+}
+
+.stat {
+  padding: 20px
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #fff
+}
+
+.stat-label {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--grey)
+}
+
+.coin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px
+}
+
+.coin-card {
+  text-align: center;
+  padding: 26px
+}
+
+.coin-amount {
+  font-family: 'Barlow Condensed';
+  font-size: 3.2rem;
+  color: var(--gold-light)
+}
+
+.footer {
+  border-top: 1px solid rgba(79, 163, 209, .09);
+  padding: 28px 0;
+  color: #9aa8b6;
+  margin-top: 30px
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap
+}
+

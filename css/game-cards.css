@@ -1,0 +1,168 @@
+.game-card {
+  min-height: 230px;
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: #091827
+}
+
+.game-art {
+  height: 145px;
+  padding: 18px;
+  display: flex;
+  align-items: end;
+  background: linear-gradient(135deg, #123e5f, #0b1521 60%, #1c2940)
+}
+
+.game-art.val {
+  background: linear-gradient(135deg, #183d57, #10151f 65%, #26394a)
+}
+
+.game-art.ff {
+  background: linear-gradient(135deg, #4a3b1e, #10151f 62%, #1d3346)
+}
+
+.game-art.cs {
+  background: linear-gradient(135deg, #364352, #10151f 62%, #1c2936)
+}
+
+.game-art.bg {
+  background: linear-gradient(135deg, #1d3b45, #10151f 62%, #2f3a48)
+}
+
+.game-name {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: .8;
+  text-transform: uppercase
+}
+
+.game-info {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center
+}
+
+.badge {
+  font-size: .68rem;
+  border: 1px solid var(--line);
+  padding: 4px 7px;
+  border-radius: 999px;
+  color: #d9c27f
+}
+
+.banner {
+  min-height: 180px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(100deg, rgba(12, 34, 52, .9), rgba(5, 8, 13, .35)),
+    repeating-linear-gradient(120deg, transparent 0 24px, rgba(79, 163, 209, .03) 25px 27px);
+  display: flex;
+  align-items: center;
+  padding: 30px;
+  overflow: hidden
+}
+
+/* Game banner carousel */
+.banner-carousel {
+  position: relative;
+  margin: 28px 0 8px;
+}
+
+.carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 18px;
+  overflow: hidden;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 18px;
+  transition: transform .5s ease;
+}
+
+.carousel-slide {
+  min-width: 100%;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(16, 41, 66, .9), rgba(7, 17, 31, .9));
+  display: flex;
+  align-items: center;
+}
+
+.slide-art {
+  flex: 1 1 45%;
+  min-height: 160px;
+  background-size: cover;
+  background-position: center;
+}
+
+.slide-body {
+  flex: 1 1 55%;
+  padding: 28px 26px;
+}
+
+.slide-body .eyebrow {
+  margin-bottom: 6px
+}
+
+.slide-body h3 {
+  font-size: 2.6rem;
+  margin: 6px 0
+}
+
+.slide-body p {
+  color: var(--grey);
+  margin-top: 8px
+}
+
+.slide-cta {
+  margin-top: 14px
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(7, 17, 31, .6);
+  border: 1px solid rgba(255, 255, 255, .03);
+  color: var(--white);
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  cursor: pointer;
+  z-index: 30;
+}
+
+.carousel-btn.prev {
+  left: 12px
+}
+
+.carousel-btn.next {
+  right: 12px
+}
+
+@media(min-width:900px) {
+  .carousel-slide {
+    min-width: 48%
+  }
+}
+
+
+.banner h2 {
+  font-size: 3rem
+}
+
+.banner p {
+  color: #b9c3ce;
+  max-width: 650px;
+  margin-top: 8px
+}
+

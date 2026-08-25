@@ -1,0 +1,55 @@
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: #102942;
+  border: 1px solid var(--line);
+  color: #fff;
+  padding: 13px 16px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  z-index: 100;
+  transform: translateY(30px);
+  opacity: 0;
+  pointer-events: none;
+  transition: .25s
+}
+
+.toast.show {
+  transform: none;
+  opacity: 1
+}
+
+.filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 20px 0
+}
+
+.filter {
+  border: 1px solid rgba(199, 211, 224, .13);
+  background: #091827;
+  color: #9da9b7;
+  padding: 8px 13px;
+  border-radius: 999px
+}
+
+.filter.active {
+  border-color: var(--gold);
+  color: var(--gold-light)
+}
+
+
+.small {
+  font-size: .82rem
+}
+
+.mt {
+  margin-top: 28px
+}
+
+.mb {
+  margin-bottom: 28px
+}
+
