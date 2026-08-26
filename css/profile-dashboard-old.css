@@ -1,0 +1,32 @@
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px
+}
+
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #3b82b6, #163e56);
+  display: grid;
+  place-items: center;
+  color: #07111f;
+  font-size: 2rem;
+  font-weight: 800
+}
+
+.progress {
+  height: 7px;
+  background: #091522;
+  border-radius: 99px;
+  overflow: hidden
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #245e88, #4fa3d1)
+}
+

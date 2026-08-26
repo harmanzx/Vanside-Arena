@@ -1,101 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Vanside Arena — integrated e-gaming platform">
-  <title>Profile · Dashboard | Vanside Arena</title>
+  <meta name="description" content="Vanside Arena player profile and dashboard">
+  <title>Profile | Vanside Arena</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/profile-dashboard.css">
 </head>
-
-<body data-page="dashboard">
+<body data-page="profile">
   <div id="site-navbar"></div>
+
   <main>
-    <section class="page">
+    <section class="page profile-page">
       <div class="container">
-        <div class="card profile-head">
-          <div class="profile-avatar">VA</div>
-          <div>
-            <div class="eyebrow">PLAYER PROFILE</div>
-            <h2 data-name>Guest Player</h2>
-            <p class="muted" data-email>Sign in to save your profile</p>
-          </div><a class="btn btn-outline" style="margin-left:auto" href="login.html">Login / Sign up</a>
-        </div>
-        <div class="stats mt">
-          <div class="card stat">
-            <div class="stat-number" data-rank>Silver II</div>
-            <div class="stat-label">Current Rank</div>
-          </div>
-          <div class="card stat">
-            <div class="stat-number" data-wins>12</div>
-            <div class="stat-label">Wins</div>
-          </div>
-          <div class="card stat">
-            <div class="stat-number" data-matches>38</div>
-            <div class="stat-label">Matches</div>
-          </div>
-          <div class="card stat">
-            <div class="stat-number" data-coins>0</div>
-            <div class="stat-label">Coins</div>
-          </div>
-        </div>
-        <div class="two-col mt">
-          <div class="card">
-            <div class="eyebrow">RECENT ACTIVITY</div>
-            <div class="list">
-              <div class="list-row">
-                <div class="rank">W</div>
-                <div><b>Nightfall Cup</b>
-                  <div class="muted small">Valorant · Victory</div>
-                </div><span class="gold">+120 XP</span>
-              </div>
-              <div class="list-row">
-                <div class="rank">M</div>
-                <div><b>Ranked Match</b>
-                  <div class="muted small">Valorant · Match complete</div>
-                </div><span class="gold">+35 XP</span>
-              </div>
+
+        <section class="profile-hero">
+          <div class="profile-cover"></div>
+          <div class="profile-hero-content">
+            <div class="profile-avatar-big" id="profileAvatar">VA</div>
+            <div class="profile-main-info">
+              <div class="eyebrow">PLAYER PROFILE</div>
+              <h1 id="profileName">Guest Player</h1>
+              <p id="profileEmail" class="muted">Sign in to save your profile</p>
+              <div class="profile-badges"><span class="profile-badge" id="profileRank">Silver II</span><span class="profile-badge subtle" id="profileMember">PLAYER</span></div>
+            </div>
+            <div class="profile-actions">
+              <button id="editProfile" class="admin-btn ghost">Edit profile</button>
+              <button id="profileSignOut" class="admin-btn danger">Sign out</button>
             </div>
           </div>
-          <div class="card">
-            <div class="eyebrow">SEASON PROGRESS</div>
-            <h3>Silver II → Silver III</h3>
-            <div class="progress mt"><span style="width:64%"></span></div>
-            <p class="muted small mt">640 / 1000 XP</p>
+        </section>
+
+        <section class="profile-stats">
+          <article class="profile-stat"><span>Current Rank</span><strong id="statRank">Silver II</strong><small>Competitive rank</small></article>
+          <article class="profile-stat"><span>Wins</span><strong id="statWins">0</strong><small>Recorded victories</small></article>
+          <article class="profile-stat"><span>Matches</span><strong id="statMatches">0</strong><small>Played / hosted</small></article>
+          <article class="profile-stat"><span>Coins</span><strong id="statCoins">0</strong><small>Available balance</small></article>
+        </section>
+
+        <div class="profile-layout">
+          <div class="profile-main-column">
+            <section class="profile-card">
+              <div class="card-heading"><div><div class="eyebrow">SEASON 01</div><h2>Competitive progress</h2></div><span id="xpText" class="muted small">0 / 1000 XP</span></div>
+              <div class="rank-progress-label"><strong id="rankProgressTitle">Silver II → Silver III</strong><span id="xpPercent">0%</span></div>
+              <div class="profile-progress"><i id="xpBar" style="width:0%"></i></div>
+            </section>
+
+            <section class="profile-card">
+              <div class="card-heading"><div><div class="eyebrow">ACTIVITY</div><h2>Recent activity</h2></div><button class="text-btn" id="refreshProfile">Refresh</button></div>
+              <div id="activityList" class="profile-list"></div>
+            </section>
+
+            <section class="profile-card">
+              <div class="card-heading"><div><div class="eyebrow">COMPETITIONS</div><h2>My tournaments</h2></div><a class="text-btn" href="games.html">Find tournaments →</a></div>
+              <div id="tournamentList" class="profile-list"></div>
+            </section>
           </div>
+
+          <aside class="profile-side-column">
+            <section class="profile-card">
+              <div class="eyebrow">MY CLAN</div>
+              <div id="myClanCard"></div>
+            </section>
+
+            <section class="profile-card">
+              <div class="eyebrow">ACCOUNT</div>
+              <div class="account-list">
+                <button id="editNameBtn"><span>Display name</span><strong id="accountName">Guest Player</strong> →</button>
+                <a href="coins.html"><span>Coin balance</span><strong id="accountCoins">0</strong> →</a>
+                <a href="leaderboard.html"><span>Leaderboard</span><strong>View</strong> →</a>
+                <a href="clans.html"><span>Clans</span><strong>Open</strong> →</a>
+              </div>
+            </section>
+
+            <section class="profile-card profile-note">
+              <div class="eyebrow">VANSIDE</div>
+              <h3>Keep playing.</h3>
+              <p class="muted">Your profile updates from the same local player, tournament, clan and wallet records used across the Arena.</p>
+            </section>
+          </aside>
         </div>
-        <!-- Dashboard overview merged below -->
-        <div class="section-head mt">
-          <div>
-            <div class="eyebrow">DASHBOARD</div>
-            <h2>Your Dashboard</h2>
-            <p class="muted">Overview of your account, matches and rewards.</p>
-          </div>
-        </div>
-        <div class="two-col mt">
-          <div class="card">
-            <h3>Account summary</h3>
-            <p class="muted">Points, rank and recent activity.</p>
-          </div>
-          <div class="card">
-            <h3>Upcoming</h3>
-            <p class="muted">Tournaments and invites.</p>
-          </div>
-        </div>
+
       </div>
     </section>
   </main>
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div><strong>VANSIDE ARENA</strong>
-        <div class="small">Your competitive gaming ecosystem.</div>
-      </div>
-      <div class="small">© 2026 Vanside Arena · Built for players.</div>
-    </div>
-  </footer>
-  <div class="toast"></div>
-  <script src="js/app.js"></script>
-</body>
 
+  <div id="profileModal" class="profile-modal" aria-hidden="true"></div>
+  <div class="toast"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/profile-dashboard.js"></script>
+</body>
 </html>
