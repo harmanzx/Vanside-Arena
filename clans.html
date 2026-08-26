@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Vanside Arena clans and clan wars">
+  <title>Clans | Vanside Arena</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/leaderboard-clans.css">
+</head>
+
+<body data-page="clans">
+  <div id="site-navbar"></div>
+
+  <main>
+    <section class="page">
+      <div class="container">
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">COMMUNITY TEAMS</div>
+            <h1 style="font-size:4.5rem">CLANS</h1>
+            <p>Build your squad, recruit players and fight other clans in Clan Wars.</p>
+          </div>
+          <button class="btn btn-primary" id="createClanBtn">+ Create Clan</button>
+        </div>
+
+        <div class="clan-tabs">
+          <button class="clan-tab active" data-section="clans">Clans</button>
+          <button class="clan-tab" data-section="wars">Clan Wars</button>
+          <button class="clan-tab" data-section="my-clan">My Clan</button>
+        </div>
+
+        <section id="clansSection">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">CLAN DIRECTORY</div>
+              <h2>Find your squad.</h2>
+            </div>
+            <select id="clanGameFilter" class="select" style="max-width:180px">
+              <option value="all">All Games</option>
+              <option value="valorant">Valorant</option>
+              <option value="freefire">Free Fire</option>
+              <option value="cs2">CS2</option>
+              <option value="bgmi">BGMI</option>
+              <option value="apex">Apex</option>
+            </select>
+          </div>
+          <div class="clan-grid" id="clanGrid"></div>
+        </section>
+
+        <section id="warsSection" style="display:none">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">CLAN VS CLAN</div>
+              <h2>Clan Wars</h2>
+              <p class="muted">Compete for clan points and season rewards.</p>
+            </div>
+            <button class="btn btn-primary" id="hostWarBtn">+ Host Clan War</button>
+          </div>
+          <div id="warDetail" class="card mt" style="display:none"></div>
+          <div class="clan-war-list" id="warList"></div>
+        </section>
+
+        <section id="myClanSection" style="display:none">
+          <div id="myClanPanel"></div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-shell" id="clanModal" aria-hidden="true"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>VANSIDE ARENA</strong>
+        <div class="small">Your competitive gaming ecosystem.</div>
+      </div>
+      <div class="small">© 2026 Vanside Arena · Built for players.</div>
+    </div>
+  </footer>
+
+  <div class="toast"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/clans.js"></script>
+</body>
+</html>
