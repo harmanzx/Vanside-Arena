@@ -6,14 +6,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Vanside Arena — integrated e-gaming platform">
   <title>Matchmaking | Vanside Arena</title>
+
+  <!-- Existing website CSS -->
   <link rel="stylesheet" href="css/styles.css">
+
+  <!-- New matchmaking popup CSS -->
+  <link rel="stylesheet" href="css/matchmaking.css">
 </head>
 
 <body data-page="matchmaking">
+
   <div id="site-navbar"></div>
+
   <main>
     <section class="page">
       <div class="container">
+
         <div class="section-head">
           <div>
             <div class="eyebrow">FIND YOUR GAME</div>
@@ -21,71 +29,269 @@
             <p>Build the right lobby with filters for game, rank, region and team size.</p>
           </div>
         </div>
+
         <div class="two-col">
-          <form class="card" id="matchForm">
-            <div class="form-group"><label>Game</label><select class="select">
+
+          <!-- MATCHMAKING FORM -->
+          <form class="card" id="matchForm" onsubmit="event.preventDefault(); startMatchmaking();">
+
+            <div class="form-group">
+              <label>Game</label>
+              <select class="select" id="gameSelect">
                 <option>Valorant</option>
                 <option>BGMI</option>
                 <option>Free Fire</option>
                 <option>CS2</option>
-              </select></div>
-            <div class="form-group"><label>Mode</label><select class="select">
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Mode</label>
+              <select class="select" id="modeSelect">
                 <option>Ranked</option>
                 <option>Casual</option>
                 <option>Custom</option>
-              </select></div>
-            <div class="form-group"><label>Team Size</label><select class="select">
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Team Size</label>
+              <select class="select" id="teamSizeSelect">
                 <option>5v5</option>
                 <option>4v4</option>
                 <option>3v3</option>
                 <option>1v1</option>
-              </select></div>
-            <div class="form-group"><label>Region</label><select class="select">
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Region</label>
+              <select class="select" id="regionSelect">
                 <option>India</option>
                 <option>Asia</option>
                 <option>Global</option>
-              </select></div>
-            <button class="btn btn-primary" style="width:100%">Find Match</button>
+              </select>
+            </div>
+
+            <button class="btn btn-primary" type="submit" style="width:100%">
+              Find Match
+            </button>
+
           </form>
+
+          <!-- ACTIVE QUEUES -->
           <div class="card">
+
             <div class="eyebrow">QUEUES</div>
             <h3>Active players</h3>
+
             <div class="list mt">
+
               <div class="list-row">
                 <div class="rank">V</div>
-                <div><b>Valorant Ranked</b>
+                <div>
+                  <b>Valorant Ranked</b>
                   <div class="muted small">1,248 players searching</div>
-                </div><span class="badge">FAST</span>
+                </div>
+                <span class="badge">FAST</span>
               </div>
+
               <div class="list-row">
                 <div class="rank">B</div>
-                <div><b>BGMI Squad</b>
+                <div>
+                  <b>BGMI Squad</b>
                   <div class="muted small">842 players searching</div>
-                </div><span class="badge">LIVE</span>
+                </div>
+                <span class="badge">LIVE</span>
               </div>
+
               <div class="list-row">
                 <div class="rank">F</div>
-                <div><b>Free Fire</b>
+                <div>
+                  <b>Free Fire</b>
                   <div class="muted small">517 players searching</div>
-                </div><span class="badge">LIVE</span>
+                </div>
+                <span class="badge">LIVE</span>
               </div>
+
             </div>
           </div>
+
         </div>
       </div>
     </section>
-    <script>document.addEventListener('DOMContentLoaded', () => document.getElementById('matchForm')?.addEventListener('submit', e => { e.preventDefault(); toast('Searching for the best match…') }));</script>
   </main>
+
+
+  <!-- =================================
+         MATCHMAKING POPUP
+    ================================== -->
+
+  <div class="matchmaking-overlay" id="matchOverlay">
+
+    <div class="matchmaking-card">
+
+      <!-- SEARCHING SCREEN -->
+
+      <div id="searchingScreen">
+
+        <div class="match-status">VANSIDE MATCHMAKING</div>
+
+        <h2 class="match-title">Finding Your Match</h2>
+
+        <p class="match-description">
+          Searching for players that match your preferences...
+        </p>
+
+        <div class="match-radar">
+          <div class="radar-scanner"></div>
+          <div class="radar-icon">🎯</div>
+        </div>
+
+        <h3>Searching for players...</h3>
+
+        <div class="match-loader">
+          <span></span>
+        </div>
+
+        <div class="match-details">
+          <div>GAME<strong id="searchGame"></strong></div>
+          <div>MODE<strong id="searchMode"></strong></div>
+          <div>TEAM<strong id="searchTeam"></strong></div>
+          <div>REGION<strong id="searchRegion"></strong></div>
+        </div>
+
+        <button class="match-button match-cancel" type="button" onclick="cancelMatch()">
+          Cancel Search
+        </button>
+
+      </div>
+
+
+      <!-- MATCH FOUND SCREEN -->
+
+      <div id="foundScreen" style="display:none">
+
+        <div class="match-found-icon">🏆</div>
+
+        <div class="match-status">MATCH FOUND</div>
+
+        <h2 class="match-title">You're In!</h2>
+
+        <p class="match-description">
+          We've found players for your lobby.
+        </p>
+
+        <div class="match-details">
+          <div>GAME<strong id="foundGame"></strong></div>
+          <div>MODE<strong id="foundMode"></strong></div>
+          <div>TEAM<strong id="foundTeam"></strong></div>
+          <div>REGION<strong id="foundRegion"></strong></div>
+        </div>
+
+        <h3 style="margin-top:25px">Your Teammates</h3>
+
+        <div class="match-player">
+          <div class="player-avatar">V</div>
+          <div class="player-info">
+            <strong>ViperX</strong>
+            <small>Diamond III · Duelist</small>
+          </div>
+          <span class="match-check">✓</span>
+        </div>
+
+        <div class="match-player">
+          <div class="player-avatar">S</div>
+          <div class="player-info">
+            <strong>Shadow.exe</strong>
+            <small>Platinum II · Controller</small>
+          </div>
+          <span class="match-check">✓</span>
+        </div>
+
+        <div class="match-player">
+          <div class="player-avatar">N</div>
+          <div class="player-info">
+            <strong>NovaAim</strong>
+            <small>Diamond I · Initiator</small>
+          </div>
+          <span class="match-check">✓</span>
+        </div>
+
+        <div class="match-demo-tag">
+          DEMO MATCH · SIMULATED PLAYERS
+        </div>
+
+        <button class="match-button" type="button" onclick="acceptMatch()">
+          Accept Match
+        </button>
+
+        <button class="match-button match-cancel" type="button" onclick="cancelMatch()">
+          Decline Match
+        </button>
+
+      </div>
+
+
+      <!-- ACCEPTED SCREEN -->
+
+      <div id="acceptedScreen" style="display:none">
+
+        <div class="match-found-icon">🎮</div>
+
+        <div class="match-status">LOBBY CONFIRMED</div>
+
+        <h2 class="match-title">You're Ready!</h2>
+
+        <p class="match-description">
+          Your demo matchmaking lobby has been created.
+        </p>
+
+        <div class="match-details">
+          <div>LOBBY ID<strong>VSA-2048</strong></div>
+          <div>STATUS<strong>Accepted</strong></div>
+          <div>TYPE<strong>Demo</strong></div>
+        </div>
+
+        <div class="match-demo-tag">
+          DEMO ONLY · NO REAL GAME SERVER
+        </div>
+
+        <button class="match-button" type="button" onclick="cancelMatch()">
+          Back to Matchmaking
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- FOOTER -->
+
   <footer class="footer">
     <div class="container footer-inner">
-      <div><strong>VANSIDE ARENA</strong>
+
+      <div>
+        <strong>VANSIDE ARENA</strong>
         <div class="small">Your competitive gaming ecosystem.</div>
       </div>
-      <div class="small">© 2026 Vanside Arena · Built for players.</div>
+
+      <div class="small">
+        © 2026 Vanside Arena · Built for players.
+      </div>
+
     </div>
   </footer>
+
   <div class="toast"></div>
+
+  <!-- Existing website JavaScript -->
   <script src="js/app.js"></script>
+
+  <!-- New matchmaking JavaScript -->
+  <script src="js/matchmaking.js"></script>
+
 </body>
 
 </html>

@@ -1,0 +1,268 @@
+/* =================================
+   VANSIDE ARENA - MATCHMAKING POPUP
+================================= */
+
+.matchmaking-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 7, 15, 0.85);
+    backdrop-filter: blur(10px);
+}
+
+.matchmaking-overlay.active {
+    display: flex;
+}
+
+.matchmaking-card {
+    width: 100%;
+    max-width: 470px;
+    padding: 32px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #10253b, #071522);
+    border: 1px solid rgba(79, 177, 230, 0.4);
+    color: white;
+    text-align: center;
+    box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
+    animation: popupEnter 0.35s ease;
+}
+
+@keyframes popupEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.match-status {
+    color: #55b9ed;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.match-title {
+    font-size: 30px;
+    font-weight: 900;
+    margin: 10px 0;
+}
+
+.match-description {
+    color: #9aafc3;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Radar animation */
+
+.match-radar {
+    width: 125px;
+    height: 125px;
+    border: 2px solid #369bd0;
+    border-radius: 50%;
+    margin: 30px auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 30px rgba(54, 155, 208, 0.2);
+    overflow: hidden;
+}
+
+.match-radar::before {
+    content: "";
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    border: 1px solid rgba(70, 177, 230, 0.5);
+    border-radius: 50%;
+}
+
+.match-radar::after {
+    content: "";
+    position: absolute;
+    width: 45px;
+    height: 45px;
+    border: 1px solid rgba(70, 177, 230, 0.5);
+    border-radius: 50%;
+}
+
+.radar-scanner {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(transparent 70%,
+            rgba(67, 190, 255, 0.65));
+    animation: radarSpin 2s linear infinite;
+}
+
+.radar-icon {
+    font-size: 30px;
+    z-index: 2;
+}
+
+@keyframes radarSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Progress bar */
+
+.match-loader {
+    height: 5px;
+    background: #20384e;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 25px 0;
+}
+
+.match-loader span {
+    display: block;
+    height: 100%;
+    width: 35%;
+    background: #4bb4eb;
+    border-radius: 10px;
+    animation: searching 2s ease-in-out infinite;
+}
+
+@keyframes searching {
+    0% {
+        width: 5%;
+    }
+
+    50% {
+        width: 85%;
+    }
+
+    100% {
+        width: 5%;
+    }
+}
+
+/* Match information */
+
+.match-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: #0a1929;
+    padding: 15px 8px;
+    border-radius: 10px;
+    margin-top: 20px;
+    color: #9aafc3;
+    font-size: 11px;
+}
+
+.match-details strong {
+    color: white;
+    display: block;
+    margin-top: 7px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Players */
+
+.match-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #0a1b2c;
+    border: 1px solid #203d55;
+    border-radius: 12px;
+    margin: 10px 0;
+    text-align: left;
+}
+
+.player-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #173e5d;
+    display: grid;
+    place-items: center;
+    color: #63c6fa;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.player-info {
+    flex: 1;
+}
+
+.player-info strong {
+    display: block;
+    color: white;
+}
+
+.player-info small {
+    color: #91a9bd;
+}
+
+.match-check {
+    color: #54d69b;
+    font-size: 20px;
+}
+
+/* Buttons */
+
+.match-button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #267db5, #54b8e6);
+    color: #061522;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 18px;
+    transition: 0.2s;
+}
+
+.match-button:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px);
+}
+
+.match-cancel {
+    background: transparent;
+    color: #9bb0c3;
+    border: 1px solid #31485c;
+    margin-top: 10px;
+}
+
+.match-found-icon {
+    font-size: 48px;
+    margin: 15px 0;
+}
+
+.match-demo-tag {
+    font-size: 10px;
+    color: #e9c56f;
+    letter-spacing: 1px;
+    margin-top: 18px;
+}
+
+@media (max-width: 480px) {
+    .matchmaking-card {
+        padding: 22px;
+    }
+
+    .match-title {
+        font-size: 25px;
+    }
+}
