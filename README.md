@@ -15,12 +15,7 @@ Vanside Arena is a competitive gaming platform that brings games, tournaments, m
 * 🪙 Coins & rewards
 * 🔐 Admin dashboard
 
-## 🛠️ Built With
 
-* HTML
-* CSS
-* JavaScript
-* LocalStorage
 
 ## 🚀 Live Website
 
